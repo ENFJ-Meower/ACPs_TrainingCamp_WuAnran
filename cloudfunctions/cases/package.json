@@ -1,0 +1,9 @@
+{
+  "name": "cases",
+  "version": "1.0.0",
+  "description": "案件 CRUD + 时间线",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

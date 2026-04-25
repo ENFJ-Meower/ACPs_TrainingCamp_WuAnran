@@ -1,0 +1,70 @@
+<!-- pages/case/list.wxml -->
+<view class="page">
+
+  <!-- 筛选栏 -->
+  <view class="filter-bar anim d0">
+    <picker range="{{statusOptions}}" range-key="text" value="{{statusIndex}}" bindchange="onStatusChange">
+      <view class="filter-pill {{filterStatus ? 'active' : ''}}">
+        <text>{{statusOptions[statusIndex].text}}</text>
+        <text class="filter-arrow">⌄</text>
+      </view>
+    </picker>
+    <picker range="{{riskOptions}}" range-key="text" value="{{riskIndex}}" bindchange="onRiskChange">
+      <view class="filter-pill {{filterRisk ? 'active' : ''}}">
+        <text>{{riskOptions[riskIndex].text}}</text>
+        <text class="filter-arrow">⌄</text>
+      </view>
+    </picker>
+    <view class="filter-spacer"></view>
+    <view class="create-btn" bindtap="onCreateCase">+ 新建</view>
+  </view>
+
+  <!-- 加载态 -->
+  <view class="state-wrap" wx:if="{{loading}}">
+    <view class="state-spinner">◈</view>
+    <view class="state-text">加载中...</view>
+  </view>
+
+  <!-- 错误态 -->
+  <view class="state-wrap" wx:elif="{{error}}">
+    <view class="state-text error">加载失败</view>
+    <view class="retry-btn" bindtap="onRetry">重试</view>
+  </view>
+
+  <!-- 空态 -->
+  <view class="empty-wrap anim d1" wx:elif="{{!cases.length}}">
+    <view class="empty-icon">▤</view>
+    <view class="empty-title">暂无案件</view>
+    <view class="empty-sub">完成诊断后可一键创建案件</view>
+    <view class="empty-btn" bindtap="onCreateCase">去诊断</view>
+  </view>
+
+  <!-- 案件列表 -->
+  <view class="case-list" wx:else>
+    <view
+      class="case-card anim d{{index < 4 ? index + 1 : 4}}"
+      wx:for="{{cases}}"
+      wx:key="id"
+      data-id="{{item.id}}"
+      bindtap="onTapCase"
+    >
+      <!-- 左侧风险色边线 -->
+      <view class="case-accent {{item.riskCls}}"></view>
+
+      <view class="case-body">
+        <view class="case-top">
+          <view class="case-name">{{item.caseName}}</view>
+          <view class="tag risk-{{item.riskCls}}">{{item.riskText}}</view>
+        </view>
+
+        <view class="case-amount">{{item.amountText}}</view>
+
+        <view class="case-bottom">
+          <view class="case-meta">{{item.updatedAt}} · {{item.nextAction}}</view>
+          <view class="tag status-tag">{{item.statusText}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+</view>

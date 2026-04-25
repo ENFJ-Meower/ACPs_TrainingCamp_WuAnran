@@ -1,0 +1,79 @@
+<!-- pages/about/index.wxml -->
+<view class="page">
+
+  <!-- Header -->
+  <view class="about-header">
+    <view class="header-glow"></view>
+    <image class="about-logo" src="/images/logo.png" mode="aspectFit" />
+    <view class="about-title">债优盾</view>
+    <view class="about-version">v1.0.0 · ZYD-2026</view>
+    <view class="about-tagline">企业级债务追偿智能工作台</view>
+  </view>
+
+  <!-- 项目简介 -->
+  <view class="section">
+    <view class="section-label">§ 01 · PROJECT</view>
+    <view class="section-title">项目简介</view>
+    <view class="prose">
+      <view class="prose-p">债优盾由来自<text class="hl">中央财经大学</text>与<text class="hl">北京邮电大学</text>的优秀学子联合打造，已获大学生创新创业训练计划（大创）正式立项。</view>
+      <view class="prose-p">这是一次"新文科"与"新工科"深度融合的公益实践，致力于用 <text class="hl">AI + 法律 + 财务</text> 的前沿技术，解决中小债权人面临的信息不对称难题。</view>
+      <view class="prose-notice">本项目为科研与公益立项项目，不涉及商业信贷及金融中介业务。</view>
+    </view>
+  </view>
+
+  <!-- 核心成员 -->
+  <view class="section">
+    <view class="section-label">§ 02 · TEAM</view>
+    <view class="section-title">核心成员</view>
+    <view class="team-list">
+
+      <view class="team-card">
+        <view class="team-card-left">
+          <view class="team-role-tag">LAW</view>
+        </view>
+        <view class="team-card-body">
+          <view class="team-role">法律支持</view>
+          <view class="team-school">中央财经大学</view>
+          <view class="team-desc">负责法律逻辑建模，深入拆解新《公司法》条文，确保合规审查的专业性与权威性。</view>
+        </view>
+      </view>
+
+      <view class="team-card">
+        <view class="team-card-left">
+          <view class="team-role-tag">FIN</view>
+        </view>
+        <view class="team-card-body">
+          <view class="team-role">财务评估</view>
+          <view class="team-school">中央财经大学</view>
+          <view class="team-desc">构建 Z-Score 等财务风险预警模型，提供精准的量化分析。</view>
+        </view>
+      </view>
+
+      <view class="team-card">
+        <view class="team-card-left">
+          <view class="team-role-tag">DEV</view>
+        </view>
+        <view class="team-card-body">
+          <view class="team-role">技术研发</view>
+          <view class="team-school">北京邮电大学</view>
+          <view class="team-desc">负责 AI 大模型集成、前端开发及系统架构设计，实现流畅的数字化维权体验。</view>
+        </view>
+      </view>
+
+    </view>
+  </view>
+
+  <!-- 愿景 -->
+  <view class="section">
+    <view class="section-label">§ 03 · VISION</view>
+    <view class="section-title">我们的愿景</view>
+    <view class="vision-card">
+      <view class="vision-quote">"</view>
+      <view class="vision-text">通过数字化手段提升维权效率，助力社会信用体系建设。</view>
+    </view>
+  </view>
+
+  <!-- 底部版权 -->
+  <view class="footer-copy">© 2026 债优盾团队 · 大创立项项目</view>
+
+</view>

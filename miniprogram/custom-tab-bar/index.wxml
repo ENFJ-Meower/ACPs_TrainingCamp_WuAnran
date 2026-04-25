@@ -1,0 +1,23 @@
+<!-- custom-tab-bar/index.wxml -->
+<view class="tabbar">
+  <view class="tabbar-inner">
+    <view
+      class="tab-item {{selected === index ? 'active' : ''}}"
+      wx:for="{{list}}"
+      wx:key="pagePath"
+      bindtap="onTap"
+      data-index="{{index}}"
+      data-path="{{item.pagePath}}"
+    >
+      <!-- 选中顶部指示线 -->
+      <view class="tab-indicator" wx:if="{{selected === index}}"></view>
+
+      <view class="tab-icon-wrap">
+        <image class="tab-icon" src="{{item.iconPath}}" mode="aspectFit" />
+        <view class="tab-glow" wx:if="{{selected === index}}"></view>
+      </view>
+
+      <view class="tab-text">{{item.text}}</view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,177 @@
+<!-- pages/profile/index.wxml -->
+<view class="page {{ready ? 'ready' : ''}}">
+
+  <!-- 未登录状态 -->
+  <view wx:if="{{!isLoggedIn}}" class="guest-card anim d0">
+    <view class="guest-eyebrow">PROFILE · ZYD-2026</view>
+    <view class="guest-avatar">
+      <view class="guest-avatar-placeholder">?</view>
+    </view>
+    <view class="guest-hint">登录后查看个人资料与数据</view>
+    <view class="guest-login-btn" bindtap="onTapLogin">微信一键登录</view>
+  </view>
+
+  <!-- 已登录状态 -->
+  <block wx:else>
+
+  <!-- 用户卡 -->
+  <view class="user-card anim d0">
+    <view class="user-card-bg"></view>
+    <view class="ov-corner tl"></view>
+    <view class="ov-corner tr"></view>
+
+    <view class="user-eyebrow">PROFILE · ZYD-2026</view>
+
+    <view class="user-avatar-row">
+      <view class="user-avatar">
+        <image wx:if="{{userInfo.avatarUrl}}" src="{{userInfo.avatarUrl}}" class="avatar-img" mode="aspectFill" />
+        <view wx:else class="avatar-placeholder">{{userInfo.nickname[0] || 'U'}}</view>
+      </view>
+      <view class="user-info">
+        <view class="user-name">{{userInfo.nickname}}</view>
+        <view class="user-company">{{userInfo.companyName}}</view>
+      </view>
+      <view class="edit-btn" bindtap="onTapEdit">编辑</view>
+    </view>
+
+    <view class="user-stats">
+      <view class="user-stat" bindtap="onTapCases">
+        <view class="user-stat-num">{{stats.caseCount}}</view>
+        <view class="user-stat-label">案件</view>
+      </view>
+      <view class="user-stat-divider"></view>
+      <view class="user-stat" bindtap="onTapDiagnoses">
+        <view class="user-stat-num">{{stats.diagnosisCount}}</view>
+        <view class="user-stat-label">诊断</view>
+      </view>
+      <view class="user-stat-divider"></view>
+      <view class="user-stat">
+        <view class="user-stat-num amount">{{stats.totalAmount}}</view>
+        <view class="user-stat-label">追偿总额</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 工具入口 -->
+  <view class="section anim d1">
+    <view class="section-label">§ 01 · TOOLS</view>
+    <view class="section-title">法律工具</view>
+    <view class="menu-list">
+      <view class="menu-item" bindtap="onTapCostTool">
+        <view class="menu-icon cost">¥</view>
+        <view class="menu-info">
+          <view class="menu-title">维权成本计算</view>
+          <view class="menu-desc">估算诉讼费、律师费、执行费</view>
+        </view>
+        <view class="menu-arrow">›</view>
+      </view>
+      <view class="menu-item" bindtap="onTapLimitationTool">
+        <view class="menu-icon limitation">⊙</view>
+        <view class="menu-info">
+          <view class="menu-title">诉讼时效计算</view>
+          <view class="menu-desc">计算时效剩余天数及到期日</view>
+        </view>
+        <view class="menu-arrow">›</view>
+      </view>
+      <view class="menu-item" bindtap="onTapAiTool">
+        <view class="menu-icon ai">◈</view>
+        <view class="menu-info">
+          <view class="menu-title">法律 AI 顾问</view>
+          <view class="menu-desc">智能解答债务追偿法律问题</view>
+        </view>
+        <view class="menu-arrow">›</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 我的数据 -->
+  <view class="section anim d2">
+    <view class="section-label">§ 02 · DATA</view>
+    <view class="section-title">我的数据</view>
+    <view class="menu-list">
+      <view class="menu-item" bindtap="onTapCases">
+        <view class="menu-icon cases">▤</view>
+        <view class="menu-info">
+          <view class="menu-title">我的案件</view>
+          <view class="menu-desc">查看全部追偿案件</view>
+        </view>
+        <view class="menu-arrow">›</view>
+      </view>
+      <view class="menu-item" bindtap="onTapDiagnoses">
+        <view class="menu-icon diagnoses">◈</view>
+        <view class="menu-info">
+          <view class="menu-title">诊断报告</view>
+          <view class="menu-desc">查看历史诊断记录</view>
+        </view>
+        <view class="menu-arrow">›</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 其他 -->
+  <view class="section anim d3">
+    <view class="section-label">§ 03 · OTHER</view>
+    <view class="section-title">其他</view>
+    <view class="menu-list">
+      <view class="menu-item" bindtap="onTapAbout">
+        <view class="menu-icon about">ℹ</view>
+        <view class="menu-info">
+          <view class="menu-title">关于债优盾</view>
+          <view class="menu-desc">版本信息与说明</view>
+        </view>
+        <view class="menu-arrow">›</view>
+      </view>
+      <view class="menu-item logout" bindtap="onTapLogout">
+        <view class="menu-icon logout-icon">⏻</view>
+        <view class="menu-info">
+          <view class="menu-title logout-title">退出登录</view>
+        </view>
+        <view class="menu-arrow logout-arrow">›</view>
+      </view>
+    </view>
+  </view>
+  <!-- 编辑资料弹层 -->
+  <view class="modal-mask" wx:if="{{showEdit}}" bindtap="onCloseEdit"></view>
+  <view class="edit-sheet {{showEdit ? 'show' : ''}}" catchtap="">
+    <view class="sheet-handle"></view>
+    <view class="sheet-title">编辑资料</view>
+
+    <view class="sheet-field">
+      <view class="sheet-label">昵称 <text class="sheet-label-hint">（可使用微信昵称）</text></view>
+      <input
+        class="sheet-input"
+        type="nickname"
+        placeholder="点击可填入微信昵称"
+        placeholder-class="sheet-placeholder"
+        value="{{editForm.nickname}}"
+        data-field="nickname"
+        bindinput="onEditInput"
+        maxlength="20"
+      />
+    </view>
+
+    <view class="sheet-field">
+      <view class="sheet-label">企业名称</view>
+      <input
+        class="sheet-input"
+        placeholder="请输入企业全称"
+        placeholder-class="sheet-placeholder"
+        value="{{editForm.companyName}}"
+        data-field="companyName"
+        bindinput="onEditInput"
+        maxlength="50"
+      />
+    </view>
+
+    <view class="sheet-save {{saving ? 'disabled' : ''}}" bindtap="onSaveProfile">
+      <text wx:if="{{saving}}">保存中...</text>
+      <text wx:else>保存</text>
+    </view>
+
+    <!-- 底部安全区占位，撑开内容避免被 tabbar 遮挡 -->
+    <view class="sheet-safe-area"></view>
+  </view>
+
+  </block>
+
+</view>

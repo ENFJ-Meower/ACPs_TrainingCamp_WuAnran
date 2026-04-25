@@ -1,0 +1,83 @@
+<!-- pages/tools/library.wxml -->
+<view class="page">
+
+  <!-- 筛选栏 -->
+  <view class="filter-bar">
+    <view
+      class="filter-pill {{filterKey === item.key ? 'active' : ''}}"
+      wx:for="{{filters}}"
+      wx:key="key"
+      data-key="{{item.key}}"
+      bindtap="onFilter"
+    >{{item.text}}</view>
+    <view class="filter-count">{{list.length}} 案例</view>
+  </view>
+
+  <!-- 案例列表 -->
+  <view class="case-list">
+    <view
+      class="case-card {{expandedId === item.id ? 'expanded' : ''}}"
+      wx:for="{{list}}"
+      wx:key="id"
+      data-id="{{item.id}}"
+      bindtap="onTapCard"
+    >
+      <!-- 卡片头部 -->
+      <view class="card-head">
+        <view class="card-head-left">
+          <view class="industry-tag">{{item.industry}}</view>
+          <view class="card-title">{{item.title}}</view>
+        </view>
+        <view class="outcome-badge {{item.outcomeConfig.cls}}">{{item.outcomeConfig.text}}</view>
+      </view>
+
+      <!-- 元信息行 -->
+      <view class="card-meta">
+        <view class="meta-item">
+          <text class="meta-label">债务金额</text>
+          <text class="meta-val amount">{{item.amountText}}</text>
+        </view>
+        <view class="meta-sep"></view>
+        <view class="meta-item">
+          <text class="meta-label">逾期天数</text>
+          <text class="meta-val">{{item.overdueDays}} 天</text>
+        </view>
+        <view class="meta-sep"></view>
+        <view class="meta-item">
+          <text class="meta-label">处理周期</text>
+          <text class="meta-val">{{item.duration}}</text>
+        </view>
+      </view>
+
+      <!-- 摘要 -->
+      <view class="card-summary">{{item.summary}}</view>
+
+      <!-- 展开内容 -->
+      <view class="card-detail" wx:if="{{expandedId === item.id}}">
+        <view class="detail-divider"></view>
+
+        <view class="detail-section">
+          <view class="detail-label">关键操作</view>
+          <view class="detail-points">
+            <view class="point-item" wx:for="{{item.keyPoints}}" wx:key="index" wx:for-item="pt">
+              <text class="point-num">{{index + 1}}</text>
+              <text class="point-text">{{pt}}</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="detail-section">
+          <view class="detail-label">经验总结</view>
+          <view class="lesson-box">
+            <text class="lesson-icon">◈</text>
+            <text class="lesson-text">{{item.lesson}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 展开箭头 -->
+      <view class="card-arrow">{{expandedId === item.id ? '▴' : '▾'}}</view>
+    </view>
+  </view>
+
+</view>

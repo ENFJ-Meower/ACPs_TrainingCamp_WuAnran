@@ -1,0 +1,54 @@
+{
+  "pages": [
+    "pages/login/index",
+    "pages/index/index",
+    "pages/diagnosis/form",
+    "pages/diagnosis/result",
+    "pages/diagnosis/list",
+    "pages/case/list",
+    "pages/case/detail",
+    "pages/tools/cost",
+    "pages/tools/limitation",
+    "pages/tools/chat",
+    "pages/tools/library",
+    "pages/profile/index",
+    "pages/about/index"
+  ],
+  "tabBar": {
+    "custom": true,
+    "backgroundColor": "#09090b",
+    "borderStyle": "black",
+    "selectedColor": "#f59e0b",
+    "color": "#71717a",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "工作台",
+        "iconPath": "images/icons/home.png",
+        "selectedIconPath": "images/icons/home.png"
+      },
+      {
+        "pagePath": "pages/case/list",
+        "text": "案件",
+        "iconPath": "images/icons/business.png",
+        "selectedIconPath": "images/icons/business.png"
+      },
+      {
+        "pagePath": "pages/profile/index",
+        "text": "我的",
+        "iconPath": "images/icons/usercenter.png",
+        "selectedIconPath": "images/icons/usercenter.png"
+      }
+    ]
+  },
+  "window": {
+    "backgroundColor": "#09090b",
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#09090b",
+    "navigationBarTitleText": "债优盾",
+    "navigationBarTextStyle": "white"
+  },
+  "sitemapLocation": "sitemap.json",
+  "style": "v2",
+  "lazyCodeLoading": "requiredComponents"
+}

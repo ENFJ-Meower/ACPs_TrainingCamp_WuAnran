@@ -1,0 +1,68 @@
+<!-- pages/diagnosis/list.wxml -->
+<view class="page">
+
+  <!-- 筛选栏 -->
+  <view class="filter-bar anim d0">
+    <picker range="{{riskOptions}}" range-key="text" value="{{riskIndex}}" bindchange="onRiskChange">
+      <view class="filter-pill {{filterRisk ? 'active' : ''}}">
+        <text>{{riskOptions[riskIndex].text}}</text>
+        <text class="filter-arrow">⌄</text>
+      </view>
+    </picker>
+    <view class="filter-spacer"></view>
+    <view class="create-btn" bindtap="onNewDiagnosis">+ 新建诊断</view>
+  </view>
+
+  <!-- 加载态 -->
+  <view class="state-wrap" wx:if="{{loading}}">
+    <view class="state-spinner">◈</view>
+    <view class="state-text">加载中...</view>
+  </view>
+
+  <!-- 错误态 -->
+  <view class="state-wrap" wx:elif="{{error}}">
+    <view class="state-text error">加载失败</view>
+    <view class="retry-btn" bindtap="onRetry">重试</view>
+  </view>
+
+  <!-- 空态 -->
+  <view class="empty-wrap anim d1" wx:elif="{{!list.length}}">
+    <view class="empty-icon">⊘</view>
+    <view class="empty-title">暂无诊断记录</view>
+    <view class="empty-sub">输入企业财务数据，AI 生成偿债风险报告</view>
+    <view class="empty-btn" bindtap="onNewDiagnosis">开始诊断</view>
+  </view>
+
+  <!-- 列表 -->
+  <view class="diag-list" wx:else>
+    <view
+      class="diag-card anim d{{index < 4 ? index + 1 : 4}}"
+      wx:for="{{list}}"
+      wx:key="id"
+      data-id="{{item.id}}"
+      bindtap="onTapItem"
+    >
+      <view class="card-accent {{item.riskCls}}"></view>
+
+      <view class="card-body">
+        <view class="card-top">
+          <view class="company-name">{{item.debtorName || '未知企业'}}</view>
+          <view class="tag risk-{{item.riskCls}}">{{item.riskText}}</view>
+        </view>
+
+        <view class="score-row">
+          <view class="score-label">Z-Score</view>
+          <view class="score-val">{{item.scoreText}}</view>
+          <view class="score-sep">·</view>
+          <view class="amount-val">{{item.amountText}}</view>
+        </view>
+
+        <view class="card-bottom">
+          <view class="card-date">{{item.dateText}}</view>
+          <view class="card-arrow">›</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+</view>

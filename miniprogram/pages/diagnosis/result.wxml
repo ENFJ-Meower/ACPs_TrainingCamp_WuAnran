@@ -1,0 +1,268 @@
+<!-- pages/diagnosis/result.wxml -->
+<view class="page">
+
+  <!-- 加载态 -->
+  <view class="state-wrap" wx:if="{{loading}}">
+    <view class="state-icon">◈</view>
+    <view class="state-text">正在生成诊断报告...</view>
+    <view class="state-sub">AI 正在分析债务风险</view>
+  </view>
+
+  <!-- 错误态 -->
+  <view class="state-wrap" wx:elif="{{error}}">
+    <view class="state-icon error">✕</view>
+    <view class="state-text">报告加载失败</view>
+    <view class="retry-btn" bindtap="onRetry">重新加载</view>
+  </view>
+
+  <!-- 报告内容 -->
+  <block wx:elif="{{report}}">
+
+    <!-- 风险等级大卡 -->
+    <view class="risk-hero anim d0 {{riskConfig.cls}}">
+      <view class="risk-hero-bg"></view>
+      <view class="risk-hero-corner tl"></view>
+      <view class="risk-hero-corner tr"></view>
+
+      <view class="risk-eyebrow">DIAGNOSIS REPORT · {{diagnosisId}}</view>
+
+      <view class="risk-score-wrap">
+        <view class="risk-score">{{displayScore}}</view>
+        <view class="risk-score-unit">/ 100</view>
+      </view>
+
+      <view class="risk-label">{{riskConfig.label}}</view>
+      <view class="risk-text-cn">{{riskConfig.text}}</view>
+
+      <!-- 风险进度条 -->
+      <view class="risk-bar-wrap">
+        <view class="risk-bar-track">
+          <view class="risk-bar-fill {{riskConfig.cls}}" style="width:{{displayScore}}%"></view>
+        </view>
+        <view class="risk-bar-ticks">
+          <view class="risk-bar-tick" style="left:40%"><text class="tick-label">40</text></view>
+          <view class="risk-bar-tick" style="left:70%"><text class="tick-label">70</text></view>
+        </view>
+      </view>
+
+      <view class="risk-divider"></view>
+
+      <view class="risk-meta">
+        <view class="risk-meta-item">
+          <text class="risk-meta-label">债务人</text>
+          <text class="risk-meta-value">{{diagnosis.debtorName || '—'}}</text>
+        </view>
+        <view class="risk-meta-sep"></view>
+        <view class="risk-meta-item">
+          <text class="risk-meta-label">当前策略</text>
+          <text class="risk-meta-value">{{report.currentStrategy || '—'}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- Z-Score 区块 -->
+    <view class="section anim d1">
+      <view class="section-label">§ 01 · ALTMAN Z-SCORE</view>
+      <view class="section-title">偿债能力评分</view>
+
+      <!-- Z 值大展示 -->
+      <view class="zscore-hero">
+        <view class="zscore-val-wrap">
+          <view class="zscore-val {{zZone.cls}}">
+            {{zScoreVal != null ? zScoreVal : '—'}}
+          </view>
+          <view class="zscore-zone-badge {{zZone.cls}}">{{zZone.label}}</view>
+        </view>
+        <view class="zscore-desc">{{zZone.desc}}</view>
+      </view>
+
+      <!-- 三区间示意条 -->
+      <view class="zscore-spectrum">
+        <view class="spectrum-bar">
+          <view class="spectrum-seg danger">危险区<text class="seg-range"> &lt;1.81</text></view>
+          <view class="spectrum-seg grey">灰色区<text class="seg-range"> 1.81~2.99</text></view>
+          <view class="spectrum-seg safe">安全区<text class="seg-range"> &gt;2.99</text></view>
+        </view>
+      </view>
+
+      <!-- X1-X5 指标（有数据时展示） -->
+      <view class="zscore-inputs" wx:if="{{zScoreRows.length}}">
+        <view class="zscore-input-row" wx:for="{{zScoreRows}}" wx:key="key">
+          <view class="zi-key {{item.highlight ? 'zi-highlight' : ''}}">{{item.key}}</view>
+          <view class="zi-sub">{{item.sub}}</view>
+          <view class="zi-val {{item.highlight ? 'zi-highlight' : ''}}">{{item.value}}</view>
+        </view>
+      </view>
+
+      <!-- 无 Z-Score 数据时的提示 -->
+      <view class="zscore-hint" wx:else>
+        <text>当前诊断基于债务逾期规则引擎评分。</text>
+        <text>输入企业财务报表数据可获得精确 Altman Z-Score 分析。</text>
+      </view>
+    </view>
+
+    <!-- 注资模拟对比（有数据时展示） -->
+    <view class="section anim d2" wx:if="{{investmentComparison}}">
+      <view class="section-label">§ 02 · INVESTMENT SIM</view>
+      <view class="section-title">注资模拟对比</view>
+
+      <!-- 注资摘要行 -->
+      <view class="sim-summary">
+        <view class="sim-amount-wrap">
+          <view class="sim-amount-label">假设注资</view>
+          <view class="sim-amount-val">¥{{investmentComparison.simulatedInvestment.toLocaleString ? investmentComparison.simulatedInvestment.toLocaleString() : investmentComparison.simulatedInvestment}}</view>
+        </view>
+        <view class="sim-coverage-wrap">
+          <view class="sim-coverage-label">债务覆盖率</view>
+          <view class="sim-coverage-val">{{investmentComparison.coveragePct}}%</view>
+        </view>
+        <view class="sim-change-wrap">
+          <view class="sim-change-label">评分变化</view>
+          <view class="sim-change-val">{{investmentComparison.scoreChange}}</view>
+        </view>
+      </view>
+
+      <!-- 对比表 -->
+      <view class="sim-table">
+        <view class="sim-thead">
+          <view class="sim-th sim-th-label"></view>
+          <view class="sim-th">注资前</view>
+          <view class="sim-th sim-th-after">注资后</view>
+        </view>
+        <view class="sim-row" wx:for="{{investmentComparison.rows}}" wx:key="label">
+          <view class="sim-td sim-td-label">{{item.label}}</view>
+          <view class="sim-td sim-td-before">{{item.before}}</view>
+          <view class="sim-td sim-td-after {{item.improved ? 'improved' : ''}}">{{item.after}}</view>
+        </view>
+      </view>
+
+      <!-- 摘要文字 -->
+      <view class="sim-summary-text">{{investmentComparison.summary}}</view>
+    </view>
+
+    <!-- 关键指标 -->
+    <view class="section anim d2">
+      <view class="section-label">§ {{investmentComparison ? '03' : '02'}} · KEY INDICATORS</view>
+      <view class="section-title">关键指标</view>
+      <view class="indicator-list">
+        <view class="indicator-item" wx:for="{{report.keyIndicators}}" wx:key="key">
+          <view class="indicator-key">{{item.key}}</view>
+          <view class="indicator-value">{{item.value}}</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 行动建议 -->
+    <view class="section anim d2">
+      <view class="section-label">§ {{investmentComparison ? '04' : '03'}} · ACTION PLAN</view>
+      <view class="section-title">行动建议</view>
+      <view class="suggestion-list">
+        <view class="suggestion-item" wx:for="{{report.actionSuggestions}}" wx:key="index">
+          <view class="suggestion-num">{{index + 1}}</view>
+          <view class="suggestion-text">{{item}}</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 合规审查路径 -->
+    <view class="section anim d3">
+      <view class="section-label">§ {{investmentComparison ? '05' : '04'}} · COMPLIANCE PATH</view>
+      <view class="section-title">合规审查路径</view>
+      <view class="cp-timeline">
+        <view class="cp-step {{item.status}}" wx:for="{{compliancePath}}" wx:key="key">
+          <!-- 左侧轴 -->
+          <view class="cp-axis">
+            <view class="cp-dot {{item.status}} {{item.urgent ? 'urgent' : ''}}">
+              <text wx:if="{{item.status === 'done'}}">✓</text>
+              <text wx:elif="{{item.status === 'active'}}">◈</text>
+              <text wx:else>○</text>
+            </view>
+            <view class="cp-line" wx:if="{{index < compliancePath.length - 1}}"></view>
+          </view>
+          <!-- 右侧内容 -->
+          <view class="cp-content">
+            <view class="cp-header">
+              <view class="cp-title {{item.status}}">{{item.title}}</view>
+              <view class="cp-badge urgent" wx:if="{{item.urgent}}">时效紧迫</view>
+              <view class="cp-badge active" wx:elif="{{item.status === 'active'}}">当前阶段</view>
+              <view class="cp-badge done" wx:elif="{{item.status === 'done'}}">已完成</view>
+            </view>
+            <view class="cp-desc">{{item.desc}}</view>
+            <!-- 合规要求清单（仅 active 展开） -->
+            <view class="cp-reqs" wx:if="{{item.status === 'active' || item.status === 'done'}}">
+              <view class="cp-req-item" wx:for="{{item.reqs}}" wx:key="index" wx:for-item="req">
+                <text class="cp-req-dot">·</text>
+                <text class="cp-req-text">{{req}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- AI 完整报告（可折叠） -->
+    <view class="section anim d3" wx:if="{{report.aiReport}}">
+      <view class="section-label">§ {{investmentComparison ? '06' : '05'}} · AI ANALYSIS</view>
+      <view class="ai-report-header" bindtap="onToggleAiReport">
+        <view class="section-title" style="margin-bottom:0">AI 智能分析报告</view>
+        <view class="ai-toggle">{{aiReportCollapsed ? '展开 ▾' : '收起 ▴'}}</view>
+      </view>
+
+      <view class="ai-report-body" wx:if="{{!aiReportCollapsed}}">
+        <view class="ai-divider"></view>
+        <!-- markdown 渲染 -->
+        <block wx:for="{{aiBlocks}}" wx:key="index">
+          <view wx:if="{{item.type === 'h1'}}" class="md-h1">
+            <text wx:for="{{item.spans}}" wx:key="index" class="{{item.bold ? 'bold' : ''}}">{{item.text}}</text>
+          </view>
+          <view wx:elif="{{item.type === 'h2'}}" class="md-h2">
+            <text wx:for="{{item.spans}}" wx:key="index" class="{{item.bold ? 'bold' : ''}}">{{item.text}}</text>
+          </view>
+          <view wx:elif="{{item.type === 'h3'}}" class="md-h3">
+            <text wx:for="{{item.spans}}" wx:key="index" class="{{item.bold ? 'bold' : ''}}">{{item.text}}</text>
+          </view>
+          <view wx:elif="{{item.type === 'p'}}" class="md-p">
+            <text wx:for="{{item.spans}}" wx:key="index" class="{{item.bold ? 'bold' : ''}}">{{item.text}}</text>
+          </view>
+          <view wx:elif="{{item.type === 'li'}}" class="md-li">
+            <text class="md-li-bullet">{{item.ordered ? item.num + '.' : '•'}}</text>
+            <view class="md-li-text">
+              <text wx:for="{{item.spans}}" wx:key="index" class="{{item.bold ? 'bold' : ''}}">{{item.text}}</text>
+            </view>
+          </view>
+          <view wx:elif="{{item.type === 'table'}}" class="md-table-wrap">
+            <view class="md-table">
+              <view class="md-tr md-thead">
+                <view class="md-th" wx:for="{{item.head}}" wx:key="index">
+                  <text wx:for="{{item.spans}}" wx:key="index" class="{{item.bold ? 'bold' : ''}}">{{item.text}}</text>
+                </view>
+              </view>
+              <view class="md-tr" wx:for="{{item.body}}" wx:key="index">
+                <view class="md-td" wx:for="{{item}}" wx:key="index">
+                  <text wx:for="{{item.spans}}" wx:key="index" class="{{item.bold ? 'bold' : ''}}">{{item.text}}</text>
+                </view>
+              </view>
+            </view>
+          </view>
+          <view wx:elif="{{item.type === 'hr'}}" class="md-hr"></view>
+          <view wx:elif="{{item.type === 'blank'}}" class="md-blank"></view>
+        </block>
+      </view>
+    </view>
+
+    <!-- 底部操作 -->
+    <view class="footer anim d3">
+      <view
+        class="btn-primary {{creating ? 'disabled' : ''}} {{report.canCreateCase ? '' : 'btn-disabled'}}"
+        bindtap="onCreateCase"
+      >
+        <text wx:if="{{creating}}">创建中...</text>
+        <text wx:elif="{{report.canCreateCase}}">一键创建案件 →</text>
+        <text wx:else>暂不支持创建案件</text>
+      </view>
+      <view class="btn-ghost" bindtap="onViewHistory">查看历史报告</view>
+    </view>
+
+  </block>
+
+</view>

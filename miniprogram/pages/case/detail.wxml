@@ -1,0 +1,142 @@
+<!-- pages/case/detail.wxml -->
+<view class="page">
+
+  <!-- 加载态 -->
+  <view class="state-wrap" wx:if="{{loading}}">
+    <view class="state-spinner">◈</view>
+    <view class="state-text">加载中...</view>
+  </view>
+
+  <!-- 错误态 -->
+  <view class="state-wrap" wx:elif="{{error}}">
+    <view class="state-text error">加载失败</view>
+    <view class="retry-btn" bindtap="onRetry">重试</view>
+  </view>
+
+  <block wx:elif="{{caseInfo}}">
+
+    <!-- 概览卡 -->
+    <view class="overview-card anim d0 {{riskCls}}">
+      <view class="overview-glow"></view>
+      <view class="ov-corner tl"></view>
+      <view class="ov-corner tr"></view>
+
+      <view class="ov-eyebrow">CASE · {{caseInfo.id}}</view>
+
+      <view class="ov-name">{{caseInfo.caseName}}</view>
+
+      <view class="ov-amount">{{amountText}}</view>
+
+      <view class="ov-tags">
+        <view class="tag status-tag">{{statusText}}</view>
+        <view class="tag risk-{{riskCls}}">{{riskText}}</view>
+      </view>
+
+      <view class="ov-divider"></view>
+
+      <view class="ov-next">
+        <text class="ov-next-label">下一步</text>
+        <text class="ov-next-value">{{caseInfo.nextAction}}</text>
+      </view>
+    </view>
+
+    <!-- 当前策略 -->
+    <view class="section anim d1">
+      <view class="section-label">§ 01 · STRATEGY</view>
+      <view class="section-title">当前策略</view>
+      <view class="strategy-text">{{caseInfo.currentStrategy}}</view>
+    </view>
+
+    <!-- 进度时间线 -->
+    <view class="section anim d2">
+      <view class="section-header">
+        <view>
+          <view class="section-label">§ 02 · TIMELINE</view>
+          <view class="section-title">跟进进度</view>
+        </view>
+        <view class="add-btn" bindtap="onOpenAddNode">+ 新增</view>
+      </view>
+
+      <view class="timeline" wx:if="{{timeline.length}}">
+        <view class="tl-item" wx:for="{{timeline}}" wx:key="id">
+          <view class="tl-line-wrap">
+            <view class="tl-dot"></view>
+            <view class="tl-line" wx:if="{{index < timeline.length - 1}}"></view>
+          </view>
+          <view class="tl-content">
+            <view class="tl-title">{{item.nodeTitle}}</view>
+            <view class="tl-desc" wx:if="{{item.nodeDesc}}">{{item.nodeDesc}}</view>
+            <view class="tl-date">{{item.nodeDate}}</view>
+          </view>
+        </view>
+      </view>
+      <view class="empty-inline" wx:else>暂无进度记录，点击「新增」开始跟进</view>
+    </view>
+
+    <!-- 材料区 -->
+    <view class="section anim d3">
+      <view class="section-header">
+        <view>
+          <view class="section-label">§ 03 · ATTACHMENTS</view>
+          <view class="section-title">案件材料</view>
+        </view>
+        <view class="add-btn" bindtap="onUploadAttachment">+ 上传</view>
+      </view>
+
+      <view class="attach-list" wx:if="{{attachments.length}}">
+        <view class="attach-item" wx:for="{{attachments}}" wx:key="id">
+          <view class="attach-icon">▤</view>
+          <view class="attach-info">
+            <view class="attach-name">{{item.fileName}}</view>
+            <view class="attach-meta">{{item.category}} · {{item.createdAt}}</view>
+          </view>
+          <view class="attach-arrow">›</view>
+        </view>
+      </view>
+      <view class="empty-inline" wx:else>暂无材料，点击「上传」添加合同凭证</view>
+    </view>
+
+  </block>
+
+  <!-- 新增进度弹窗 -->
+  <view class="modal-mask" wx:if="{{showAddNode}}" bindtap="onCloseAddNode"></view>
+  <view class="modal {{showAddNode ? 'show' : ''}}">
+    <view class="modal-header">
+      <view class="modal-title">新增进度节点</view>
+      <view class="modal-close" bindtap="onCloseAddNode">✕</view>
+    </view>
+
+    <view class="modal-body">
+      <view class="form-item {{nodeErrors.nodeTitle ? 'has-error' : ''}}">
+        <view class="form-label">进度标题 <text class="required">*</text></view>
+        <input class="form-input" placeholder="如：发送律师函" placeholder-class="ph"
+          value="{{nodeForm.nodeTitle}}" data-field="nodeTitle" bindinput="onNodeInput" />
+        <view class="form-error" wx:if="{{nodeErrors.nodeTitle}}">{{nodeErrors.nodeTitle}}</view>
+      </view>
+
+      <view class="form-item">
+        <view class="form-label">详细描述 <text class="optional">（选填）</text></view>
+        <textarea class="form-textarea" placeholder="简要描述本次跟进内容" placeholder-class="ph"
+          value="{{nodeForm.nodeDesc}}" data-field="nodeDesc" bindinput="onNodeInput" auto-height />
+      </view>
+
+      <view class="form-item {{nodeErrors.nodeDate ? 'has-error' : ''}}">
+        <view class="form-label">日期 <text class="required">*</text></view>
+        <picker mode="date" value="{{nodeForm.nodeDate}}" bindchange="onNodeDateChange">
+          <view class="form-picker {{nodeForm.nodeDate ? '' : 'ph-text'}}">
+            {{nodeForm.nodeDate || '请选择日期'}}
+            <text class="picker-arrow">›</text>
+          </view>
+        </picker>
+        <view class="form-error" wx:if="{{nodeErrors.nodeDate}}">{{nodeErrors.nodeDate}}</view>
+      </view>
+    </view>
+
+    <view class="modal-footer">
+      <view class="modal-btn-submit {{submittingNode ? 'disabled' : ''}}" bindtap="onSubmitNode">
+        {{submittingNode ? '提交中...' : '确认记录'}}
+      </view>
+    </view>
+  </view>
+
+</view>

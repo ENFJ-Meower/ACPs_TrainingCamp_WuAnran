@@ -1,0 +1,128 @@
+<!-- pages/tools/cost.wxml -->
+<view class="page {{ready ? 'ready' : ''}}">
+
+  <!-- 页头 -->
+  <view class="tool-header anim d0">
+    <view class="tool-header-icon">¥</view>
+    <view>
+      <view class="tool-header-label">COST CALCULATOR</view>
+      <view class="tool-header-title">维权成本估算</view>
+    </view>
+  </view>
+
+  <!-- 输入区 -->
+  <view class="section anim d1">
+    <view class="section-label">§ 01 · INPUT</view>
+    <view class="section-title">基本参数</view>
+
+    <view class="form-item">
+      <view class="form-label">债务金额（元）<text class="required">*</text></view>
+      <view class="input-wrap">
+        <text class="input-prefix">¥</text>
+        <input class="form-input" type="digit" placeholder="请输入债务总金额"
+          placeholder-class="ph" value="{{debtAmount}}" bindinput="onAmountInput" />
+      </view>
+    </view>
+
+    <view class="form-item">
+      <view class="form-label">是否委托律师</view>
+      <view class="toggle-row">
+        <view class="toggle-btn {{hasLawyer ? 'active' : ''}}" bindtap="onLawyerToggle">
+          {{hasLawyer ? '是' : '否'}}
+        </view>
+        <view class="toggle-hint" wx:if="{{hasLawyer}}">
+          律师费比例
+          <input class="rate-input" type="digit" value="{{lawyerRate}}" bindinput="onLawyerRateInput" />
+          %
+        </view>
+      </view>
+    </view>
+
+    <view class="form-item">
+      <view class="form-label">含执行阶段费用</view>
+      <view class="toggle-btn {{includeExecution ? 'active' : ''}}" bindtap="onExecutionToggle">
+        {{includeExecution ? '是' : '否'}}
+      </view>
+    </view>
+
+    <view class="form-item">
+      <view class="form-label">其他费用（元）<text class="optional">（选填）</text></view>
+      <view class="input-wrap">
+        <text class="input-prefix">¥</text>
+        <input class="form-input" type="digit" placeholder="差旅、公证等其他费用"
+          placeholder-class="ph" value="{{otherCost}}" bindinput="onOtherCostInput" />
+      </view>
+    </view>
+
+    <view class="calc-btn" bindtap="onCalculate">立即估算</view>
+  </view>
+
+  <!-- 结果区 -->
+  <view class="section result-section anim d2" wx:if="{{result}}">
+    <view class="section-label">§ 02 · RESULT</view>
+    <view class="section-title">费用明细</view>
+
+    <view class="result-total">
+      <view class="result-total-label">预计总成本</view>
+      <view class="result-total-amount">{{result.total}}</view>
+      <view class="result-ratio-wrap">
+        <view class="result-ratio {{result.worthIt ? 'worth' : 'caution'}}">
+          占债务比例 {{result.ratio}}%
+          · {{result.worthIt ? '建议维权' : '成本偏高'}}
+        </view>
+      </view>
+    </view>
+
+    <view class="result-divider"></view>
+
+    <view class="result-rows">
+      <view class="result-row">
+        <view class="result-row-label">诉讼费</view>
+        <view class="result-row-value">{{result.courtFee}}</view>
+      </view>
+      <view class="result-row" wx:if="{{hasLawyer}}">
+        <view class="result-row-label">律师费（{{lawyerRate}}%）</view>
+        <view class="result-row-value">{{result.lawyerFee}}</view>
+      </view>
+      <view class="result-row" wx:if="{{includeExecution}}">
+        <view class="result-row-label">申请执行费</view>
+        <view class="result-row-value">{{result.execFee}}</view>
+      </view>
+      <view class="result-row" wx:if="{{result.otherFee !== '¥0'}}">
+        <view class="result-row-label">其他费用</view>
+        <view class="result-row-value">{{result.otherFee}}</view>
+      </view>
+    </view>
+
+    <view class="result-note">
+      * 以上为估算数据，实际费用以法院核定为准。律师费可与律师事务所协商。
+    </view>
+
+    <view class="reset-btn" bindtap="onReset">重新计算</view>
+  </view>
+
+  <!-- 说明区 -->
+  <view class="section info-section anim d3" wx:if="{{!result}}">
+    <view class="section-label">§ 02 · GUIDE</view>
+    <view class="section-title">计算说明</view>
+    <view class="info-list">
+      <view class="info-item">
+        <view class="info-dot"></view>
+        <view class="info-text">诉讼费按《诉讼费用交纳办法》阶梯标准计算</view>
+      </view>
+      <view class="info-item">
+        <view class="info-dot"></view>
+        <view class="info-text">律师费比例通常为债务金额的 8%–15%，可协商</view>
+      </view>
+      <view class="info-item">
+        <view class="info-dot"></view>
+        <view class="info-text">申请执行费在胜诉后向法院缴纳</view>
+      </view>
+      <view class="info-item">
+        <view class="info-dot"></view>
+        <view class="info-text">总成本占债务比例低于 30% 通常值得维权</view>
+      </view>
+    </view>
+  </view>
+
+</view>

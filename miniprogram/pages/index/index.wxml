@@ -1,0 +1,192 @@
+<view class="page">
+
+  <!-- Header -->
+  <view class="header anim d0">
+    <view class="header-glow"></view>
+    <view class="header-corner bl"></view>
+    <view class="header-corner br"></view>
+
+    <view class="header-eyebrow">CASE MANAGEMENT SYSTEM · ZYD-2026</view>
+
+    <view class="header-row">
+      <view class="header-title-wrap">
+        <image class="header-logo" src="/images/logo.png" mode="aspectFit" />
+        <view class="header-title">债优盾工作台</view>
+      </view>
+      <view class="header-badge">ENTERPRISE</view>
+    </view>
+
+    <view class="header-subtitle" wx:if="{{isLoggedIn}}">今天优先处理 <text>{{stats.limitationAlertCount}}</text> 条时效预警</view>
+    <view class="header-subtitle" wx:else>登录后查看您的案件与时效预警</view>
+
+    <view class="header-actions" wx:if="{{isLoggedIn}}">
+      <view class="header-btn primary" data-key="new-diagnosis" bindtap="onTapQuickAction">开始诊断</view>
+      <view class="header-btn ghost" data-key="create-case" bindtap="onTapQuickAction">创建案件</view>
+    </view>
+    <view class="header-actions" wx:else>
+      <view class="header-btn primary" bindtap="onTapLogin">立即登录</view>
+      <view class="header-btn ghost" data-key="new-diagnosis" bindtap="onTapQuickAction">体验诊断</view>
+    </view>
+  </view>
+
+  <!-- System Online -->
+  <view class="status-bar anim d1">
+    <view class="status-pill">
+      <view class="status-dot-outer"></view>
+      <view class="status-dot-inner"></view>
+      <text class="status-text">SYSTEM ONLINE</text>
+    </view>
+  </view>
+
+  <!-- JUSTITIA AI 入口 -->
+  <view class="ai-card anim d1" bindtap="onTapAiEntry">
+    <view class="ai-card-glow"></view>
+    <view class="ai-card-corner tl"></view>
+    <view class="ai-card-corner br"></view>
+
+    <view class="ai-top-row">
+      <view class="ai-eyebrow">⚖ JUSTITIA · AI LEGAL ADVISOR</view>
+      <view class="ai-status">
+        <view class="ai-status-dot"></view>
+        <text class="ai-status-text">ONLINE</text>
+      </view>
+    </view>
+
+    <view class="ai-body">
+      <view class="ai-title">债务追偿智能顾问</view>
+      <view class="ai-desc">策略分析 · 时效预警 · 诉讼路径 · 文书建议</view>
+    </view>
+
+    <view class="ai-footer">
+      <view class="ai-cta">开始咨询</view>
+      <view class="ai-arrow">→</view>
+    </view>
+  </view>
+
+  <!-- 今日概览 -->
+  <view class="section anim d1">
+    <view class="section-header">
+      <view>
+        <view class="section-label">§ 01 · OVERVIEW</view>
+        <view class="section-title">今日概览</view>
+      </view>
+    </view>
+    <view class="stats-grid">
+      <view class="stat-card">
+        <view class="stat-card-label">CASES</view>
+        <view class="stat-value">{{isLoggedIn ? stats.todoCaseCount : '—'}}</view>
+        <view class="stat-label">待跟进案件</view>
+      </view>
+      <view class="stat-card warning">
+        <view class="stat-card-label">ALERT</view>
+        <view class="stat-value">{{isLoggedIn ? stats.limitationAlertCount : '—'}}</view>
+        <view class="stat-label">时效预警</view>
+      </view>
+      <view class="stat-card">
+        <view class="stat-card-label">PENDING</view>
+        <view class="stat-value">{{isLoggedIn ? stats.materialPendingCount : '—'}}</view>
+        <view class="stat-label">材料待补充</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 常用工具 -->
+  <view class="section anim d2">
+    <view class="section-header">
+      <view>
+        <view class="section-label">§ 02 · TOOLS</view>
+        <view class="section-title">常用工具</view>
+      </view>
+    </view>
+    <view class="quick-grid">
+      <view
+        class="quick-item"
+        wx:for="{{quickActions}}"
+        wx:key="key"
+        data-key="{{item.key}}"
+        bindtap="onTapQuickAction"
+      >
+        <text class="quick-symbol">{{item.symbol}}</text>
+        <text class="quick-title">{{item.title}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 最近案件 -->
+  <view class="section anim d3">
+    <view class="section-header">
+      <view>
+        <view class="section-label">§ 03 · RECENT CASES</view>
+        <view class="section-title">最近案件</view>
+      </view>
+      <view class="section-more" wx:if="{{isLoggedIn}}" bindtap="onViewMore" data-type="case">全部 →</view>
+    </view>
+    <block wx:if="{{isLoggedIn}}">
+      <view class="list-card" wx:if="{{recentCases.length}}">
+        <view
+          class="list-item"
+          wx:for="{{recentCases}}"
+          wx:key="id"
+          data-id="{{item.id}}"
+          bindtap="onTapCase"
+        >
+          <view class="list-accent {{item.riskLevel.toLowerCase()}}"></view>
+          <view class="list-body">
+            <view class="list-main">
+              <view class="list-title">{{item.caseName}}</view>
+              <view class="list-meta">{{item.updatedAt}} · {{item.nextAction}}</view>
+            </view>
+            <view class="tag-group">
+              <view class="tag status">{{item.statusText}}</view>
+              <view class="tag risk-{{item.riskLevel.toLowerCase()}}">{{item.riskText}}</view>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view class="empty-card" wx:else>
+        <view class="empty-text">暂无案件，去创建第一条案件</view>
+      </view>
+    </block>
+    <view class="empty-card guest-login-card" wx:else bindtap="onTapLogin">
+      <view class="empty-text">登录后查看案件 <text class="guest-login-link">→ 去登录</text></view>
+    </view>
+  </view>
+
+  <!-- 最近诊断报告 -->
+  <view class="section anim d4">
+    <view class="section-header">
+      <view>
+        <view class="section-label">§ 04 · REPORTS</view>
+        <view class="section-title">最近诊断报告</view>
+      </view>
+      <view class="section-more" wx:if="{{isLoggedIn}}" bindtap="onViewMore" data-type="report">全部 →</view>
+    </view>
+    <block wx:if="{{isLoggedIn}}">
+      <view class="list-card" wx:if="{{recentReports.length}}">
+        <view
+          class="list-item"
+          wx:for="{{recentReports}}"
+          wx:key="id"
+          data-id="{{item.id}}"
+          bindtap="onTapReport"
+        >
+          <view class="list-accent {{item.riskLevel.toLowerCase()}}"></view>
+          <view class="list-body">
+            <view class="list-main">
+              <view class="list-title">{{item.title}}</view>
+              <view class="list-meta">{{item.createdAt}}</view>
+            </view>
+            <view class="tag risk-{{item.riskLevel.toLowerCase()}}">{{item.riskText}}</view>
+          </view>
+        </view>
+      </view>
+      <view class="empty-card" wx:else>
+        <view class="empty-text">暂无诊断报告，先完成一次诊断</view>
+      </view>
+    </block>
+    <view class="empty-card guest-login-card" wx:else bindtap="onTapLogin">
+      <view class="empty-text">登录后查看诊断报告 <text class="guest-login-link">→ 去登录</text></view>
+    </view>
+  </view>
+
+</view>

@@ -1,0 +1,168 @@
+<!-- pages/diagnosis/form.wxml -->
+<view class="page">
+
+  <!-- 说明卡 -->
+  <view class="intro-card">
+    <view class="intro-title">DEBT DIAGNOSIS</view>
+    <view class="intro-desc">填写债务信息，系统将生成风险评估报告并给出追偿建议</view>
+  </view>
+
+  <!-- 债权人信息 -->
+  <view class="section">
+    <view class="section-label">CREDITOR INFO</view>
+    <view class="section-title">债权人信息</view>
+
+    <view class="form-item {{errors.companyName ? 'has-error' : ''}}">
+      <view class="form-label">您的公司名称 <text class="required">*</text></view>
+      <input
+        class="form-input"
+        placeholder="请输入贵公司全称"
+        placeholder-class="input-placeholder"
+        value="{{form.companyName}}"
+        data-field="companyName"
+        bindinput="onInput"
+      />
+      <view class="form-error" wx:if="{{errors.companyName}}">{{errors.companyName}}</view>
+    </view>
+  </view>
+
+  <!-- 债务信息 -->
+  <view class="section">
+    <view class="section-label">DEBT INFO</view>
+    <view class="section-title">债务信息</view>
+
+    <view class="form-item {{errors.debtorName ? 'has-error' : ''}}">
+      <view class="form-label">债务人名称 <text class="required">*</text></view>
+      <input
+        class="form-input"
+        placeholder="请输入欠款方公司或个人名称"
+        placeholder-class="input-placeholder"
+        value="{{form.debtorName}}"
+        data-field="debtorName"
+        bindinput="onInput"
+      />
+      <view class="form-error" wx:if="{{errors.debtorName}}">{{errors.debtorName}}</view>
+    </view>
+
+    <view class="form-item {{errors.debtAmount ? 'has-error' : ''}}">
+      <view class="form-label">欠款金额（元） <text class="required">*</text></view>
+      <view class="input-prefix-wrap">
+        <text class="input-prefix">¥</text>
+        <input
+          class="form-input has-prefix"
+          placeholder="请输入欠款金额"
+          placeholder-class="input-placeholder"
+          type="digit"
+          value="{{form.debtAmount}}"
+          data-field="debtAmount"
+          bindinput="onInput"
+        />
+      </view>
+      <view class="form-error" wx:if="{{errors.debtAmount}}">{{errors.debtAmount}}</view>
+    </view>
+
+    <view class="form-item {{errors.debtDueDate ? 'has-error' : ''}}">
+      <view class="form-label">债务到期日 <text class="required">*</text></view>
+      <picker mode="date" value="{{form.debtDueDate}}" bindchange="onDateChange">
+        <view class="form-picker {{form.debtDueDate ? '' : 'placeholder'}}">
+          {{form.debtDueDate || '请选择到期日期'}}
+          <text class="picker-arrow">›</text>
+        </view>
+      </picker>
+      <view class="form-error" wx:if="{{errors.debtDueDate}}">{{errors.debtDueDate}}</view>
+    </view>
+
+    <view class="form-item {{errors.disputeStage ? 'has-error' : ''}}">
+      <view class="form-label">当前争议阶段 <text class="required">*</text></view>
+      <picker range="{{stageOptions}}" range-key="text" value="{{stageIndex}}" bindchange="onStageChange">
+        <view class="form-picker {{stageText ? '' : 'placeholder'}}">
+          {{stageText || '请选择争议阶段'}}
+          <text class="picker-arrow">›</text>
+        </view>
+      </picker>
+      <view class="form-error" wx:if="{{errors.disputeStage}}">{{errors.disputeStage}}</view>
+    </view>
+  </view>
+
+  <!-- 财务模拟（选填） -->
+  <view class="section">
+    <view class="section-label">SIMULATION</view>
+    <view class="section-title">注资模拟 <text class="optional">（选填）</text></view>
+    <view class="section-desc">输入假设注资金额，系统将模拟注资后的风险变化对比</view>
+    <view class="form-item" style="margin-bottom:0">
+      <view class="form-label">假设注资金额（元） <text class="optional">（选填）</text></view>
+      <view class="input-prefix-wrap">
+        <text class="input-prefix">¥</text>
+        <input
+          class="form-input has-prefix"
+          placeholder="如：500000"
+          placeholder-class="input-placeholder"
+          type="digit"
+          value="{{form.simulatedInvestment}}"
+          data-field="simulatedInvestment"
+          bindinput="onInput"
+        />
+      </view>
+    </view>
+  </view>
+
+  <!-- 补充说明 -->
+  <view class="section">
+    <view class="section-label">DESCRIPTION</view>
+    <view class="section-title">补充说明</view>
+
+    <view class="form-item">
+      <view class="form-label">案情描述 <text class="optional">（选填）</text></view>
+      <textarea
+        class="form-textarea"
+        placeholder="简要描述欠款背景、催收经过等"
+        placeholder-class="input-placeholder"
+        value="{{form.description}}"
+        data-field="description"
+        bindinput="onInput"
+        maxlength="500"
+        auto-height
+      />
+    </view>
+  </view>
+
+  <!-- 附件上传 -->
+  <view class="section">
+    <view class="section-label">ATTACHMENTS</view>
+    <view class="section-title">上传材料 <text class="optional">（选填）</text></view>
+    <view class="section-desc">支持合同、凭证、财务文件，pdf / doc / xls / 图片</view>
+
+    <!-- 已选文件列表 -->
+    <view class="file-list" wx:if="{{attachments.length}}">
+      <view class="file-item" wx:for="{{attachments}}" wx:key="name">
+        <view class="file-info">
+          <view class="file-icon">
+            <text wx:if="{{item.status === 'uploading'}}">⏳</text>
+            <text wx:elif="{{item.status === 'done'}}">✓</text>
+            <text wx:else>✕</text>
+          </view>
+          <view class="file-name">{{item.name}}</view>
+        </view>
+        <view class="file-actions">
+          <view class="file-retry" wx:if="{{item.status === 'fail'}}" data-index="{{index}}" bindtap="onRetryUpload">重试</view>
+          <view class="file-remove" data-index="{{index}}" bindtap="onRemoveFile">删除</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="upload-btn" bindtap="onChooseFile">
+      <text class="upload-icon">+</text>
+      <text class="upload-text">选择文件</text>
+    </view>
+  </view>
+
+  <!-- 提交按钮 -->
+  <view class="submit-wrap">
+    <view class="submit-btn {{submitting ? 'disabled' : ''}}" bindtap="onSubmit">
+      <text wx:if="{{submitting}}">诊断中...</text>
+      <text wx:else>开始诊断</text>
+    </view>
+    <view class="submit-tip">结果将在提交后立即生成</view>
+  </view>
+
+</view>

@@ -1,0 +1,175 @@
+<!-- pages/tools/chat.wxml -->
+<view class="page {{ready ? 'ready' : ''}}">
+
+  <!-- 顶部状态栏 -->
+  <view class="top-bar">
+    <view class="top-bar-left">
+      <view class="status-dot {{sending ? 'thinking' : 'online'}}"></view>
+      <text class="status-label">{{sending ? 'THINKING...' : 'SYSTEM ONLINE'}}</text>
+    </view>
+    <view class="top-bar-right">JUSTITIA · ZYD-AI</view>
+  </view>
+
+  <!-- 消息流 -->
+  <scroll-view
+    class="msg-scroll"
+    scroll-y
+    scroll-into-view="{{scrollAnchor}}"
+    scroll-with-animation
+    enhanced
+    show-scrollbar="{{false}}"
+  >
+    <view class="msg-list">
+
+      <!-- 快捷问题（仅首屏） -->
+      <view class="quick-wrap" wx:if="{{messages.length <= 1}}">
+        <view class="quick-label">常见问题</view>
+        <view class="quick-grid">
+          <view class="quick-item" data-text="我的债务已逾期2年，还能起诉吗？" bindtap="onQuickAsk">诉讼时效还有多久？</view>
+          <view class="quick-item" data-text="如何通过发律师函中断诉讼时效？" bindtap="onQuickAsk">如何中断诉讼时效？</view>
+          <view class="quick-item" data-text="起诉追偿100万债务，大概需要多少费用？" bindtap="onQuickAsk">维权成本怎么估算？</view>
+          <view class="quick-item" data-text="债务人失联，有哪些追偿手段？" bindtap="onQuickAsk">债务人失联怎么办？</view>
+        </view>
+      </view>
+
+      <!-- 消息列表 -->
+      <view wx:for="{{messages}}" wx:key="id" id="msg_{{index}}" class="msg-row {{item.role}}">
+
+        <!-- ── AI 消息 ── -->
+        <block wx:if="{{item.role === 'ai'}}">
+
+          <!-- 思考面板 -->
+          <view class="thinking-panel {{item.thinkingDone ? 'done' : 'pending'}}"
+            wx:if="{{item.thinking}}" data-idx="{{index}}" bindtap="onToggleThinking">
+            <view class="thinking-header">
+              <text class="thinking-icon">⚖</text>
+              <text class="thinking-title">JUSTITIA'S THOUGHT</text>
+              <text class="thinking-toggle">{{item.thinkingCollapsed ? '展开' : '收起'}}</text>
+            </view>
+            <view class="thinking-body {{item.thinkingCollapsed ? 'collapsed' : ''}}">
+              <text class="thinking-text">{{item.thinking}}</text>
+            </view>
+          </view>
+
+          <!-- 打字中 -->
+          <view class="bubble ai-bubble" wx:if="{{!item.content}}">
+            <view class="ai-accent"></view>
+            <view class="bubble-content">
+              <view class="typing-dots">
+                <view class="dot d1"></view>
+                <view class="dot d2"></view>
+                <view class="dot d3"></view>
+              </view>
+            </view>
+          </view>
+
+          <!-- AI 回复（markdown 渲染） -->
+          <view class="bubble ai-bubble" wx:else>
+            <view class="ai-accent"></view>
+            <view class="bubble-content">
+              <block wx:for="{{item.blocks}}" wx:key="index" wx:for-item="block" wx:for-index="bi">
+
+                <!-- 空行 -->
+                <view class="md-blank" wx:if="{{block.type === 'blank'}}"></view>
+
+                <!-- 水平线 -->
+                <view class="md-hr" wx:elif="{{block.type === 'hr'}}"></view>
+
+                <!-- 标题 h1 -->
+                <view class="md-h1" wx:elif="{{block.type === 'h1'}}">
+                  <block wx:for="{{block.spans}}" wx:key="index" wx:for-item="s">
+                    <text class="{{s.bold ? 'bold' : ''}}">{{s.text}}</text>
+                  </block>
+                </view>
+
+                <!-- 标题 h2 -->
+                <view class="md-h2" wx:elif="{{block.type === 'h2'}}">
+                  <block wx:for="{{block.spans}}" wx:key="index" wx:for-item="s">
+                    <text class="{{s.bold ? 'bold' : ''}}">{{s.text}}</text>
+                  </block>
+                </view>
+
+                <!-- 标题 h3 -->
+                <view class="md-h3" wx:elif="{{block.type === 'h3'}}">
+                  <block wx:for="{{block.spans}}" wx:key="index" wx:for-item="s">
+                    <text class="{{s.bold ? 'bold' : ''}}">{{s.text}}</text>
+                  </block>
+                </view>
+
+                <!-- 列表项 -->
+                <view class="md-li" wx:elif="{{block.type === 'li'}}">
+                  <text class="md-li-bullet">{{block.ordered ? block.num + '.' : '·'}}</text>
+                  <view class="md-li-body">
+                    <block wx:for="{{block.spans}}" wx:key="index" wx:for-item="s">
+                      <text class="{{s.bold ? 'bold' : ''}}">{{s.text}}</text>
+                    </block>
+                  </view>
+                </view>
+
+                <!-- 表格 -->
+                <view class="md-table" wx:elif="{{block.type === 'table'}}">
+                  <!-- 表头 -->
+                  <view class="md-tr md-thead">
+                    <view class="md-th" wx:for="{{block.head}}" wx:key="index" wx:for-item="cell">
+                      <block wx:for="{{cell.spans}}" wx:key="index" wx:for-item="s">
+                        <text class="{{s.bold ? 'bold' : ''}}">{{s.text}}</text>
+                      </block>
+                    </view>
+                  </view>
+                  <!-- 表体 -->
+                  <view class="md-tr" wx:for="{{block.body}}" wx:key="index" wx:for-item="row">
+                    <view class="md-td" wx:for="{{row}}" wx:key="index" wx:for-item="cell">
+                      <block wx:for="{{cell.spans}}" wx:key="index" wx:for-item="s">
+                        <text class="{{s.bold ? 'bold' : ''}}">{{s.text}}</text>
+                      </block>
+                    </view>
+                  </view>
+                </view>
+
+                <!-- 普通段落 -->
+                <view class="md-p" wx:else>
+                  <block wx:for="{{block.spans}}" wx:key="index" wx:for-item="s">
+                    <text class="{{s.bold ? 'bold' : ''}}">{{s.text}}</text>
+                  </block>
+                </view>
+
+              </block>
+            </view>
+          </view>
+
+        </block>
+
+        <!-- ── 用户消息 ── -->
+        <view class="bubble user-bubble" wx:elif="{{item.role === 'user'}}">
+          <text class="user-text">{{item.content}}</text>
+        </view>
+
+      </view>
+
+      <view class="list-bottom"></view>
+    </view>
+  </scroll-view>
+
+  <!-- 输入区 -->
+  <view class="input-area">
+    <view class="input-wrap {{glowing ? 'glow' : ''}}">
+      <textarea
+        class="input-box"
+        placeholder="描述您的债务纠纷情况..."
+        placeholder-class="input-ph"
+        value="{{inputVal}}"
+        bindinput="onInputChange"
+        auto-height
+        maxlength="500"
+        confirm-type="send"
+        bindconfirm="onSend"
+        disabled="{{sending}}"
+      />
+      <view class="send-btn {{(inputVal && !sending) ? 'active' : 'inactive'}}" bindtap="onSend">
+        <text class="send-icon">{{sending ? '…' : '↑'}}</text>
+      </view>
+    </view>
+    <view class="input-hint">AI 建议仅供参考，不构成正式法律意见</view>
+  </view>
+
+</view>

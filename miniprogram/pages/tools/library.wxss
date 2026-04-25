@@ -1,0 +1,210 @@
+/* pages/tools/library.wxss */
+
+page { background: #09090b; }
+
+.page {
+  padding: 0 0 calc(108rpx + env(safe-area-inset-bottom) + 24rpx);
+  box-sizing: border-box;
+}
+
+/* ===== 筛选栏 ===== */
+.filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  padding: 20rpx 24rpx;
+  background: #0c0c10;
+  border-bottom: 1rpx solid #1e1e28;
+}
+.filter-pill {
+  padding: 12rpx 24rpx;
+  border-radius: 999rpx;
+  font-size: 24rpx;
+  color: #71717a;
+  background: #18181b;
+  border: 1rpx solid #27272a;
+  font-family: 'Courier New', monospace;
+}
+.filter-pill.active {
+  color: #f59e0b;
+  border-color: rgba(245,158,11,0.4);
+  background: rgba(245,158,11,0.06);
+}
+.filter-count {
+  margin-left: auto;
+  font-size: 22rpx;
+  color: #3f3f46;
+  font-family: 'Courier New', monospace;
+}
+
+/* ===== 列表 ===== */
+.case-list {
+  padding: 20rpx 24rpx 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+/* ===== 卡片 ===== */
+.case-card {
+  background: #18181b;
+  border: 1rpx solid #1e1e28;
+  border-radius: 20rpx;
+  padding: 24rpx 24rpx 16rpx;
+  position: relative;
+}
+.case-card.expanded {
+  border-color: rgba(245,158,11,0.25);
+}
+
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16rpx;
+  margin-bottom: 16rpx;
+}
+.card-head-left {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+.industry-tag {
+  font-size: 18rpx;
+  color: #52525b;
+  font-family: 'Courier New', monospace;
+  letter-spacing: 2rpx;
+}
+.card-title {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #e4e4e7;
+  font-family: 'STSong', 'SimSun', serif;
+  line-height: 1.4;
+}
+
+/* 结果徽章 */
+.outcome-badge {
+  font-size: 20rpx;
+  font-weight: 700;
+  padding: 6rpx 16rpx;
+  border-radius: 8rpx;
+  font-family: 'Courier New', monospace;
+  flex-shrink: 0;
+  letter-spacing: 1rpx;
+}
+.outcome-badge.won     { color: #86efac; background: rgba(34,197,94,0.1);   border: 1rpx solid rgba(34,197,94,0.25); }
+.outcome-badge.settled { color: #f59e0b; background: rgba(245,158,11,0.1);  border: 1rpx solid rgba(245,158,11,0.25); }
+.outcome-badge.partial { color: #93c5fd; background: rgba(59,130,246,0.1);  border: 1rpx solid rgba(59,130,246,0.25); }
+
+/* 元信息 */
+.card-meta {
+  display: flex;
+  align-items: center;
+  margin-bottom: 14rpx;
+}
+.meta-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+.meta-sep {
+  width: 1rpx;
+  height: 40rpx;
+  background: #27272a;
+  margin: 0 16rpx;
+}
+.meta-label {
+  font-size: 18rpx;
+  color: #3f3f46;
+  font-family: 'Courier New', monospace;
+}
+.meta-val {
+  font-size: 24rpx;
+  color: #a1a1aa;
+  font-family: 'Courier New', monospace;
+  font-weight: 600;
+}
+.meta-val.amount { color: #f59e0b; }
+
+/* 摘要 */
+.card-summary {
+  font-size: 24rpx;
+  color: #71717a;
+  line-height: 38rpx;
+  margin-bottom: 8rpx;
+}
+
+/* 展开箭头 */
+.card-arrow {
+  text-align: center;
+  font-size: 22rpx;
+  color: #3f3f46;
+  padding-top: 4rpx;
+}
+
+/* ===== 展开详情 ===== */
+.detail-divider {
+  height: 1rpx;
+  background: #1e1e28;
+  margin: 16rpx 0;
+}
+.detail-section {
+  margin-bottom: 20rpx;
+}
+.detail-label {
+  font-size: 18rpx;
+  color: #52525b;
+  letter-spacing: 3rpx;
+  font-family: 'Courier New', monospace;
+  margin-bottom: 12rpx;
+}
+.detail-points {
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+}
+.point-item {
+  display: flex;
+  gap: 14rpx;
+  align-items: flex-start;
+}
+.point-num {
+  font-size: 20rpx;
+  color: #f59e0b;
+  font-family: 'Courier New', monospace;
+  font-weight: 700;
+  flex-shrink: 0;
+  width: 24rpx;
+  padding-top: 2rpx;
+}
+.point-text {
+  font-size: 24rpx;
+  color: #a1a1aa;
+  line-height: 38rpx;
+  flex: 1;
+}
+
+.lesson-box {
+  display: flex;
+  gap: 14rpx;
+  align-items: flex-start;
+  background: rgba(245,158,11,0.04);
+  border: 1rpx dashed rgba(245,158,11,0.2);
+  border-radius: 12rpx;
+  padding: 18rpx 20rpx;
+}
+.lesson-icon {
+  font-size: 24rpx;
+  color: #f59e0b;
+  flex-shrink: 0;
+  padding-top: 2rpx;
+}
+.lesson-text {
+  font-size: 24rpx;
+  color: #a1a1aa;
+  line-height: 40rpx;
+  flex: 1;
+}

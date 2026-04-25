@@ -1,0 +1,135 @@
+<!-- pages/login/index.wxml -->
+<view class="page {{ready ? 'ready' : ''}}">
+
+  <!-- 背景径向光晕 -->
+  <view class="bg-glow"></view>
+  <view class="bg-grid"></view>
+
+  <!-- 主体内容 -->
+  <view class="content">
+
+    <!-- Logo 区 — 从上落入 -->
+    <view class="logo-wrap anim-logo">
+      <image class="logo-img" src="/images/logo.png" mode="aspectFit" />
+      <view class="logo-scan"></view>
+    </view>
+
+    <!-- 标题区 — 淡入 -->
+    <view class="title-wrap anim-title">
+      <view class="title-eyebrow">JUSTITIA · LAW & FINANCE ENGINE</view>
+      <view class="title-main">债优盾</view>
+      <view class="title-sub">企业级债务追偿智能工作台</view>
+    </view>
+
+    <!-- 状态指示 — 淡入 -->
+    <view class="status-wrap anim-status">
+      <view class="status-pill">
+        <view class="status-dot-outer"></view>
+        <view class="status-dot-inner"></view>
+        <text class="status-text">SYSTEM ONLINE</text>
+      </view>
+    </view>
+
+    <!-- 特性列表 — 淡入 -->
+    <view class="features anim-features">
+      <view class="feature-item">
+        <text class="feature-icon">⚖</text>
+        <text class="feature-text">智能债务风险诊断</text>
+      </view>
+      <view class="feature-item">
+        <text class="feature-icon">◈</text>
+        <text class="feature-text">AI 法律策略研判</text>
+      </view>
+      <view class="feature-item">
+        <text class="feature-icon">▤</text>
+        <text class="feature-text">全流程案件跟进</text>
+      </view>
+    </view>
+
+  </view>
+
+  <!-- 底部 CTA 区 — 从下滑入 -->
+  <view class="footer anim-footer">
+    <view class="login-card">
+      <view class="login-card-top">
+        <text class="login-card-label">WELCOME · ZYD-2026</text>
+        <text class="login-card-desc">探索企业级债务追偿智能工作台，无需登录即可体验核心功能</text>
+      </view>
+
+      <!-- 主 CTA：开始体验 -->
+      <view class="btn-explore" bindtap="onStartExplore">开始体验</view>
+
+      <!-- 次 CTA：登录账号 -->
+      <button
+        class="btn-login-ghost {{logging ? 'loading' : ''}}"
+        bindtap="onLoginBtnTap"
+      >
+        <text wx:if="{{!logging}}">登录账号</text>
+        <text wx:else>登录中...</text>
+      </button>
+
+      <view class="login-tip">
+        登录前请阅读并同意
+        <text class="login-tip-link" bindtap="onShowPrivacy">《用户隐私保护指引》</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 隐私协议弹窗 -->
+  <view class="privacy-mask" wx:if="{{showPrivacyModal}}"></view>
+  <view class="privacy-modal {{showPrivacyModal ? 'show' : ''}}">
+    <view class="privacy-modal-header">
+      <view class="privacy-modal-title">用户隐私保护指引</view>
+      <view class="privacy-modal-sub">请仔细阅读以下内容</view>
+    </view>
+
+    <scroll-view class="privacy-scroll" scroll-y>
+      <view class="privacy-text">
+        <view class="pt-p">欢迎使用债优盾小程序。在您登录前，请务必仔细阅读并充分理解本指引的全部内容。如果您不同意本指引的任何内容，请点击"暂不同意"停止使用。</view>
+
+        <view class="pt-h">一、我们收集的信息及用途</view>
+        <view class="pt-p">我们仅收集实现小程序功能所必要的信息：</view>
+        <view class="pt-item">· 微信昵称、头像：用于账号注册与个人资料展示</view>
+        <view class="pt-item">· 上传的文件/图片：用于债务诊断和案件管理的材料存档，存储于腾讯云开发平台</view>
+        <view class="pt-p">我们不会收集上述用途之外的任何个人信息。</view>
+
+        <view class="pt-h">二、第三方 SDK</view>
+        <view class="pt-item">· SDK 名称：微信云开发 SDK（wx-server-sdk）</view>
+        <view class="pt-item">· 提供方：腾讯云计算（北京）有限责任公司</view>
+        <view class="pt-item">· 用途：提供云端数据库、文件存储及后端服务支持</view>
+
+        <view class="pt-h">三、未成年人保护</view>
+        <view class="pt-p">如您为 14 周岁以下未成年人，请在监护人陪同下阅读本指引并征得监护人同意后使用。</view>
+
+        <view class="pt-h">四、您的权利</view>
+        <view class="pt-item">· 您可随时查阅、更正、删除您的个人信息</view>
+        <view class="pt-item">· 可通过邮箱 1426356262@qq.com 申请注销账号，我们将在 15 个工作日内处理</view>
+
+        <view class="pt-h">五、信息存储与使用</view>
+        <view class="pt-p">我们仅在本指引明示的用途内使用所收集的信息，保存期限为实现处理目的所必要的最短时间，超期后将删除或匿名化处理。</view>
+
+        <view class="pt-h">六、信息对外提供</view>
+        <view class="pt-p">我们不会主动共享、转让或公开披露您的信息至任何第三方。如确需共享，将事先征得您的单独同意。</view>
+
+        <view class="pt-h">七、联系我们</view>
+        <view class="pt-p">如有疑问或投诉，请联系：1426356262@qq.com</view>
+      </view>
+    </scroll-view>
+
+    <!-- 勾选同意 -->
+    <view class="privacy-agree-row" bindtap="onToggleAgree">
+      <view class="privacy-checkbox {{agreed ? 'checked' : ''}}">
+        <text wx:if="{{agreed}}" class="checkbox-tick">✓</text>
+      </view>
+      <view class="privacy-agree-text">我已阅读并同意《用户隐私保护指引》</view>
+    </view>
+
+    <!-- 操作按钮 -->
+    <view class="privacy-actions">
+      <view class="privacy-btn-cancel" bindtap="onPrivacyCancel">暂不同意</view>
+      <view class="privacy-btn-confirm {{agreed ? '' : 'disabled'}}" bindtap="onPrivacyConfirm">同意并登录</view>
+    </view>
+  </view>
+
+</view>
+
